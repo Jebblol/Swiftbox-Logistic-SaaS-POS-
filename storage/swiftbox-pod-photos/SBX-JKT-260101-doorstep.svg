@@ -8,17 +8,60 @@
       <stop offset="0%" stop-color="#d97706"/>
       <stop offset="100%" stop-color="#b45309"/>
     </linearGradient>
+    <linearGradient id="hatRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
   </defs>
   <rect width="640" height="420" fill="url(#bg)"/>
-  <!-- Doorstep floor & wall -->
+  <!-- Doorstep floor & doorway -->
   <rect x="0" y="285" width="640" height="135" fill="#334155"/>
   <line x1="0" y1="285" x2="640" y2="285" stroke="#475569" stroke-width="3"/>
   <rect x="190" y="30" width="260" height="255" rx="6" fill="#1e293b" stroke="#475569" stroke-width="3"/>
-  <!-- Cardboard Parcel Box -->
+
+  <!-- Festive Christmas String Lights along doorway top -->
+  <path d="M190 42 Q255 64 320 46 Q385 64 450 42" fill="none" stroke="#94a3b8" stroke-width="1.8"/>
+  <circle cx="215" cy="51" r="4.5" fill="#ef4444"/>
+  <circle cx="248" cy="55" r="4.5" fill="#facc15"/>
+  <circle cx="284" cy="52" r="4.5" fill="#22c55e"/>
+  <circle cx="320" cy="48" r="4.5" fill="#38bdf8"/>
+  <circle cx="356" cy="52" r="4.5" fill="#ef4444"/>
+  <circle cx="392" cy="55" r="4.5" fill="#facc15"/>
+  <circle cx="425" cy="51" r="4.5" fill="#22c55e"/>
+
+  <!-- Pine Wreath with Red Bow on the door -->
+  <circle cx="320" cy="106" r="24" fill="none" stroke="#15803d" stroke-width="10"/>
+  <circle cx="320" cy="106" r="24" fill="none" stroke="#22c55e" stroke-width="3" stroke-dasharray="6 5"/>
+  <circle cx="305" cy="94" r="2.8" fill="#ef4444"/>
+  <circle cx="336" cy="98" r="2.8" fill="#ef4444"/>
+  <circle cx="310" cy="122" r="2.8" fill="#facc15"/>
+  <circle cx="332" cy="120" r="2.8" fill="#ef4444"/>
+  <path d="M320 82 L310 74 L314 86 Z M320 82 L330 74 L326 86 Z" fill="#dc2626"/>
+  <circle cx="320" cy="83" r="4" fill="#ef4444"/>
+
+  <!-- Soft falling snow specks in doorway scene -->
+  <circle cx="110" cy="95" r="2.5" fill="#ffffff" opacity="0.65"/>
+  <circle cx="152" cy="180" r="2" fill="#e0f2fe" opacity="0.55"/>
+  <circle cx="88" cy="240" r="3" fill="#ffffff" opacity="0.5"/>
+  <circle cx="515" cy="88" r="2.8" fill="#ffffff" opacity="0.7"/>
+  <circle cx="560" cy="168" r="2.2" fill="#e0f2fe" opacity="0.6"/>
+  <circle cx="495" cy="230" r="2.5" fill="#ffffff" opacity="0.5"/>
+
+  <!-- Cardboard Parcel Box with Festive Red & Gold Ribbon -->
   <rect x="225" y="155" width="190" height="150" rx="8" fill="url(#box)" stroke="#78350f" stroke-width="3"/>
-  <rect x="308" y="155" width="24" height="150" fill="#fde68a" opacity="0.75"/>
-  <!-- Shipping Label -->
-  <rect x="242" y="180" width="96" height="66" rx="4" fill="#ffffff"/>
+  <rect x="308" y="155" width="24" height="150" fill="#dc2626" opacity="0.88"/>
+  <rect x="316" y="155" width="8" height="150" fill="#fde68a" opacity="0.85"/>
+  <rect x="225" y="218" width="190" height="14" fill="#dc2626" opacity="0.82"/>
+
+  <!-- Santa Hat perched on the top-right corner of the parcel box -->
+  <g transform="translate(362, 118) rotate(14)">
+    <path d="M6 34 C12 2, 46 -2, 62 20 C68 28, 72 34, 70 38 C52 28, 34 32, 6 34 Z" fill="url(#hatRed)" stroke="#991b1b" stroke-width="1.5"/>
+    <rect x="0" y="30" width="54" height="13" rx="6.5" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+    <circle cx="71" cy="36" r="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  </g>
+
+  <!-- Shipping Label with tiny Holly Sprig -->
+  <rect x="242" y="180" width="98" height="68" rx="4" fill="#ffffff"/>
   <text x="250" y="196" font-family="monospace" font-size="9" font-weight="bold" fill="#0f172a">SWIFTBOX JKT</text>
   <text x="250" y="210" font-family="monospace" font-size="8" fill="#334155">SBX-JKT-260101</text>
   <rect x="250" y="218" width="76" height="16" fill="#0f172a"/>
@@ -30,11 +73,17 @@
   <line x1="297" y1="218" x2="297" y2="234" stroke="#fff" stroke-width="3"/>
   <line x1="308" y1="218" x2="308" y2="234" stroke="#fff" stroke-width="1.5"/>
   <line x1="317" y1="218" x2="317" y2="234" stroke="#fff" stroke-width="2.5"/>
+  <!-- Holly berries -->
+  <ellipse cx="332" cy="186" rx="5" ry="2.5" transform="rotate(-25 332 186)" fill="#16a34a"/>
+  <ellipse cx="335" cy="192" rx="5" ry="2.5" transform="rotate(20 335 192)" fill="#15803d"/>
+  <circle cx="330" cy="189" r="2.4" fill="#dc2626"/>
+
   <!-- Verified S3 PoD Watermark Overlay -->
-  <rect x="18" y="18" width="250" height="58" rx="8" fill="#020617" opacity="0.82"/>
+  <rect x="18" y="18" width="265" height="58" rx="8" fill="#020617" opacity="0.82"/>
   <circle cx="38" cy="40" r="6" fill="#10b981"/>
-  <text x="52" y="44" font-family="sans-serif" font-size="12" font-weight="bold" fill="#f8fafc">VERIFIED PROOF OF DELIVERY</text>
+  <text x="52" y="44" font-family="sans-serif" font-size="12" font-weight="bold" fill="#f8fafc">VERIFIED HOLIDAY POD</text>
   <text x="32" y="63" font-family="monospace" font-size="10" fill="#94a3b8">S3: swiftbox-pod-photos (ap-southeast-3)</text>
+
   <!-- Bottom GPS & Timestamp Metadata -->
   <rect x="18" y="344" width="604" height="58" rx="8" fill="#020617" opacity="0.85"/>
   <text x="34" y="366" font-family="monospace" font-size="12" font-weight="bold" fill="#38bdf8">TRACKING: SBX-JKT-260101  |  SIGNOFF: Hendra W. (Reception)</text>

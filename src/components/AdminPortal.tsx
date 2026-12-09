@@ -22,6 +22,7 @@ import {
   switchDemoPersona,
   UserSession,
 } from '../lib/api';
+import { triggerSantaEasterEgg } from './SantaEasterEgg';
 
 interface AdminPortalProps {
   initialTrackingId?: string;
@@ -440,10 +441,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 </div>
 
                 <div className="lg:col-span-4">
-                  <div className="wb-card rounded p-6">
-                    <div className="flex items-center gap-2 text-xs font-bold text-[#1089ff] uppercase">
-                      <Camera className="h-4 w-4" />
-                      S3: swiftbox-pod-photos
+                  <div className="wb-card relative rounded p-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-xs font-bold text-[#1089ff] uppercase">
+                        <Camera className="h-4 w-4" />
+                        S3: swiftbox-pod-photos
+                      </div>
+                      <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-600 border border-red-200">
+                        Holiday Edition
+                      </span>
                     </div>
                     <h3 className="font-display heading-wb mt-1 text-lg font-bold uppercase">
                       Proof of Delivery
@@ -451,12 +457,57 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
                     {lookupResult.shipment.pod_photo_url ? (
                       <div className="space-y-3">
-                        <img
-                          src={lookupResult.shipment.pod_photo_url}
-                          alt="Proof of Delivery"
-                          onClick={() => setPodLightbox(lookupResult.shipment.pod_photo_url)}
-                          className="w-full cursor-pointer rounded border border-slate-200 shadow-sm transition hover:opacity-95"
-                        />
+                        <div className="relative pt-2">
+                          {/* Festive Santa Hat perched on the top-right corner (click for Ho Ho Ho Easter Egg!) */}
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              triggerSantaEasterEgg();
+                            }}
+                            title="Ho Ho Ho! Click the Santa Hat!"
+                            aria-label="Trigger Santa Easter Egg"
+                            className="absolute -top-5 -right-4 z-10 cursor-pointer transition-transform duration-200 hover:scale-110 hover:rotate-6 focus:outline-none"
+                          >
+                            <svg
+                              viewBox="0 0 92 72"
+                              className="h-14 w-16 drop-shadow-md"
+                              aria-hidden="true"
+                            >
+                              <path
+                                d="M12 48 C18 8, 56 4, 76 30 C82 38, 86 46, 82 52 C62 40, 42 46, 12 48 Z"
+                                fill="#dc2626"
+                                stroke="#991b1b"
+                                strokeWidth="2"
+                              />
+                              <rect
+                                x="6"
+                                y="44"
+                                width="58"
+                                height="15"
+                                rx="7.5"
+                                fill="#ffffff"
+                                stroke="#e2e8f0"
+                                strokeWidth="1.8"
+                              />
+                              <circle
+                                cx="82"
+                                cy="50"
+                                r="9"
+                                fill="#ffffff"
+                                stroke="#e2e8f0"
+                                strokeWidth="1.8"
+                              />
+                            </svg>
+                          </button>
+
+                          <img
+                            src={lookupResult.shipment.pod_photo_url}
+                            alt="Proof of Delivery"
+                            onClick={() => setPodLightbox(lookupResult.shipment.pod_photo_url)}
+                            className="w-full cursor-pointer rounded border-2 border-red-100 shadow-sm transition hover:opacity-95"
+                          />
+                        </div>
                         <div className="rounded border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
                           <div>
                             <strong>Signoff:</strong>{' '}

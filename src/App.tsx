@@ -3,6 +3,7 @@ import { Mail, MapPin, Menu, Phone, Snowflake, X } from 'lucide-react';
 import { apiFetch, AppTab } from './lib/api';
 import { BrandLogo } from './components/BrandLogo';
 import { SnowfallOverlay } from './components/SnowfallOverlay';
+import { SantaEasterEgg } from './components/SantaEasterEgg';
 import { WaterboatPortal } from './components/WaterboatPortal';
 import { AdminPortal } from './components/AdminPortal';
 import { WarehouseScanner } from './components/WarehouseScanner';
@@ -56,8 +57,9 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-white text-slate-700">
-      {/* Christmas Falling Snow Overlay */}
+      {/* Christmas Falling Snow Overlay + Hidden Santa Easter Egg */}
       <SnowfallOverlay enabled={snowEnabled} />
+      <SantaEasterEgg />
 
       {/* 1. WaterBoat Exact .header-top (#f8f9fa contact strip + Brand Logo) */}
       <header className="bg-[#f8f9fa] py-4 border-b border-slate-200/70">
