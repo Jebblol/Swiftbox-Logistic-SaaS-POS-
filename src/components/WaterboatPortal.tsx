@@ -86,28 +86,28 @@ const HUB_CORRIDORS = [
 
 const TEAM_MEMBERS = [
   {
+    name: 'Carlton Lie',
+    id: '2902647714',
+    role: 'Network & Site Infrastructure Lead',
+    initials: 'CL',
+  },
+  {
     name: 'Geovanny Theofilus Pepah',
     id: '2902701842',
-    role: 'Service & Architecture Lead',
+    role: 'AWS Cloud & Deployment Lead',
     initials: 'GP',
   },
   {
     name: 'Jeverly Iverson Suhardi',
     id: '2902691684',
-    role: 'AWS Cloud Lead',
+    role: 'Database & Application Lead',
     initials: 'JS',
   },
   {
     name: 'Hagen Denzel Tanudjaja',
     id: '2902719146',
-    role: 'Database & Application Lead',
+    role: 'Security, Policy & Documentation Lead',
     initials: 'HT',
-  },
-  {
-    name: 'Carlton Lie',
-    id: '2902647714',
-    role: 'Security & Access Lead',
-    initials: 'CL',
   },
 ];
 
