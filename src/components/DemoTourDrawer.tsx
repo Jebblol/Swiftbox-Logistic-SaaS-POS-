@@ -81,7 +81,7 @@ export const DemoTourDrawer: React.FC<DemoTourDrawerProps> = ({
             <div>
               <div className="text-xs font-bold">Guided 2-Min Demo Tour</div>
               <div className="text-[10px] text-white/85">
-                {completed.length}/5 workflows tested · demo/swiftbox-waterboat
+                {completed.length}/5 workflows tested · SwiftBox SOA
               </div>
             </div>
           </div>

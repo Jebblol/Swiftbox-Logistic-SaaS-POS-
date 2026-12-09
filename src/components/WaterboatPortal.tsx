@@ -964,8 +964,8 @@ export const WaterboatPortal: React.FC<WaterboatPortalProps> = ({
             </h4>
             <ul className="space-y-2 text-xs">
               <li>PostgreSQL 16 + PostgREST api.*</li>
-              <li>Branch: demo/swiftbox-waterboat</li>
-              <li>Main &amp; GitHub: Untouched</li>
+              <li>AWS Jakarta (ap-southeast-3)</li>
+              <li>Cloud Run: swiftbox-paas</li>
               <li>Happy Holidays from Group 3</li>
             </ul>
           </div>

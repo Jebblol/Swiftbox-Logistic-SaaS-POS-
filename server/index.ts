@@ -27,7 +27,7 @@ function getGitBranchSafe(): string {
       .toString()
       .trim();
   } catch {
-    return 'demo/swiftbox-waterboat';
+    return 'main';
   }
 }
 
