@@ -8,12 +8,12 @@
 -- Password hash below corresponds to bcrypt('swiftbox123', 10)
 INSERT INTO users (user_id, email, full_name, password_hash, role, assigned_zone, mfa_enabled, mfa_secret)
 VALUES
-  ('11111111-1111-4111-8111-111111111101', 'admin@swiftbox.co.id', 'Nadia Kusuma (Ops Lead)', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'ADMIN', 'HQ-JAKARTA-SELATAN', TRUE, 'JBSWY3DPEHPK3PXP'),
-  ('11111111-1111-4111-8111-111111111102', 'cs.rina@swiftbox.co.id', 'Rina Permata (CS Desk)', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'CS_AGENT', 'HQ-JAKARTA-SELATAN', FALSE, NULL),
-  ('11111111-1111-4111-8111-111111111103', 'dc.andi@swiftbox.co.id', 'Andi Pratama (DC-A Scanner)', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'WAREHOUSE_OP', 'DC-A-SUNTER', FALSE, NULL),
-  ('11111111-1111-4111-8111-111111111104', 'dc.sari@swiftbox.co.id', 'Sari Wulandari (DC-B Scanner)', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'WAREHOUSE_OP', 'DC-B-BEKASI', FALSE, NULL),
-  ('11111111-1111-4111-8111-111111111105', 'driver.budi@swiftbox.co.id', 'Budi Santoso (Courier JKT-04)', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'DRIVER', 'ROUTE-JKT-04', FALSE, NULL),
-  ('11111111-1111-4111-8111-111111111106', 'driver.dimas@swiftbox.co.id', 'Dimas Hidayat (Courier JKT-07)', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'DRIVER', 'ROUTE-JKT-07', FALSE, NULL)
+  ('11111111-1111-4111-8111-111111111101', 'admin@swiftbox.co.id', 'Nadia Kusuma (Ops Lead)', '$2a$10$hy8p5NwUUo0ORQZcA6UF3.IBSb0iqQ1029EegnC4rcES1gEGrQE5i', 'ADMIN', 'HQ-JAKARTA-SELATAN', TRUE, 'JBSWY3DPEHPK3PXP'),
+  ('11111111-1111-4111-8111-111111111102', 'cs.rina@swiftbox.co.id', 'Rina Permata (CS Desk)', '$2a$10$hy8p5NwUUo0ORQZcA6UF3.IBSb0iqQ1029EegnC4rcES1gEGrQE5i', 'CS_AGENT', 'HQ-JAKARTA-SELATAN', FALSE, NULL),
+  ('11111111-1111-4111-8111-111111111103', 'dc.andi@swiftbox.co.id', 'Andi Pratama (DC-A Scanner)', '$2a$10$hy8p5NwUUo0ORQZcA6UF3.IBSb0iqQ1029EegnC4rcES1gEGrQE5i', 'WAREHOUSE_OP', 'DC-A-SUNTER', FALSE, NULL),
+  ('11111111-1111-4111-8111-111111111104', 'dc.sari@swiftbox.co.id', 'Sari Wulandari (DC-B Scanner)', '$2a$10$hy8p5NwUUo0ORQZcA6UF3.IBSb0iqQ1029EegnC4rcES1gEGrQE5i', 'WAREHOUSE_OP', 'DC-B-BEKASI', FALSE, NULL),
+  ('11111111-1111-4111-8111-111111111105', 'driver.budi@swiftbox.co.id', 'Budi Santoso (Courier JKT-04)', '$2a$10$hy8p5NwUUo0ORQZcA6UF3.IBSb0iqQ1029EegnC4rcES1gEGrQE5i', 'DRIVER', 'ROUTE-JKT-04', FALSE, NULL),
+  ('11111111-1111-4111-8111-111111111106', 'driver.dimas@swiftbox.co.id', 'Dimas Hidayat (Courier JKT-07)', '$2a$10$hy8p5NwUUo0ORQZcA6UF3.IBSb0iqQ1029EegnC4rcES1gEGrQE5i', 'DRIVER', 'ROUTE-JKT-07', FALSE, NULL)
 ON CONFLICT (email) DO NOTHING;
 
 -- Registered Warehouse Scanners, BYOD Driver Phones & Admin Laptops (including 1 revoked lost phone)
