@@ -1,4 +1,4 @@
-export type AppTab = 'portal' | 'admin' | 'scanner' | 'driver' | 'soa';
+export type AppTab = 'portal' | 'cs' | 'admin' | 'scanner' | 'driver' | 'soa';
 
 export interface UserSession {
   token: string;

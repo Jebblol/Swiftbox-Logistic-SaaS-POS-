@@ -21,22 +21,35 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ onClose, onAut
     setBusy(true);
     setError(null);
 
+    const isAdminEmail = email.trim().toLowerCase().includes('admin');
     const res = await apiFetch<UserSession & { message?: string }>('/api/auth/login', {
       method: 'POST',
-      body: { email: email.trim(), password, deviceCode: 'LPT-ADM-01' },
+      body: {
+        email: email.trim(),
+        password,
+        deviceCode: isAdminEmail ? 'LPT-ADM-01' : 'LPT-CS-03',
+      },
     });
     setBusy(false);
 
     if (!res.ok) {
-      setError(res.data?.message || 'Invalid credentials.');
+      setError(res.data?.message || 'Invalid staff credentials.');
       return;
     }
 
-    if (res.data.user.role !== 'ADMIN') {
-      setError('Access denied: only ADMIN accounts can unlock the SOA & PostgREST console.');
+    const role = res.data.user.role;
+    if (role !== 'ADMIN' && role !== 'CS_AGENT') {
+      setError('Use a Customer Service (CS_AGENT) or Administrator (ADMIN) account.');
       return;
     }
 
+    if (role === 'CS_AGENT') {
+      saveSession('admin', res.data);
+      onAuthenticated(res.data);
+      return;
+    }
+
+    // ADMIN requires Step 2: 6-digit MFA
     setPendingSession(res.data);
     setStep('mfa');
   }
@@ -84,7 +97,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ onClose, onAut
           <div className="flex items-center gap-2">
             <Lock className="h-4 w-4 text-[#1089ff]" />
             <h3 className="font-display text-lg font-bold text-black uppercase">
-              {step === 'credentials' ? 'Admin Sign-In' : 'Verify Admin 6-Digit MFA'}
+              {step === 'credentials' ? 'Staff & Admin Sign-In' : 'Verify Admin 6-Digit MFA'}
             </h3>
           </div>
           <button
@@ -100,18 +113,18 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ onClose, onAut
           {step === 'credentials' ? (
             <form onSubmit={handleLoginSubmit} className="space-y-4 text-xs">
               <p className="text-slate-600">
-                Sign in with an authorized SwiftBox Administrator account to unlock{' '}
-                <strong>SOA &amp; PostgREST SQL</strong>.
+                Sign in as <strong>Customer Service</strong> to open the CS Portal, or as{' '}
+                <strong>Admin</strong> (with MFA) to unlock Admin Security &amp; SOA/PostgREST.
               </p>
 
               <div>
-                <label className="mb-1 block font-semibold text-slate-700">Admin Email</label>
+                <label className="mb-1 block font-semibold text-slate-700">Staff Email</label>
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@swiftbox.co.id"
+                  placeholder="cs.rina@swiftbox.co.id or admin@swiftbox.co.id"
                   className="w-full rounded border border-slate-300 px-3 py-2 text-sm text-black focus:border-[#1089ff] focus:outline-none"
                 />
               </div>
@@ -134,16 +147,18 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ onClose, onAut
                 </div>
               )}
 
-              <div className="flex items-center justify-between pt-2">
-                <span className="font-mono text-[10px] text-slate-400">
-                  Demo: admin@swiftbox.co.id / swiftbox123
-                </span>
+              <div className="space-y-1 rounded bg-[#f8f9fa] p-2.5 font-mono text-[10px] text-slate-500 border border-slate-200">
+                <div>CS Desk: cs.rina@swiftbox.co.id / swiftbox123</div>
+                <div>Admin (+MFA): admin@swiftbox.co.id / swiftbox123</div>
+              </div>
+
+              <div className="flex justify-end pt-1">
                 <button
                   type="submit"
                   disabled={busy}
                   className="rounded bg-[#1089ff] px-5 py-2.5 text-xs font-bold text-white uppercase hover:bg-[#0070e0] disabled:opacity-50"
                 >
-                  {busy ? 'Checking...' : 'Continue'}
+                  {busy ? 'Checking...' : 'Sign In'}
                 </button>
               </div>
             </form>
@@ -153,7 +168,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ onClose, onAut
                 <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
                 <span>
                   Credentials verified for <strong>{pendingSession?.user.fullName}</strong>. Enter
-                  your 6-digit MFA code.
+                  your 6-digit Admin MFA code.
                 </span>
               </div>
 
@@ -185,7 +200,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ onClose, onAut
                   disabled={busy}
                   className="rounded bg-[#1089ff] px-5 py-2.5 text-xs font-bold text-white uppercase hover:bg-[#0070e0] disabled:opacity-50"
                 >
-                  {busy ? 'Verifying...' : 'Unlock SOA Console'}
+                  {busy ? 'Verifying...' : 'Verify & Unlock Admin'}
                 </button>
               </div>
             </form>

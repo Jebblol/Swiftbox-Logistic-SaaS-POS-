@@ -16,6 +16,7 @@ import { apiFetch, AppTab, ScanRecord, ShipmentRecord } from '../lib/api';
 import { BrandLogo } from './BrandLogo';
 
 interface WaterboatPortalProps {
+  isStaffAuthed: boolean;
   isAdminAuthed: boolean;
   onNavigateTab: (tab: AppTab, opts?: { trackingId?: string; zone?: string }) => void;
   onRefreshGlobal: () => void;
@@ -112,6 +113,7 @@ const TEAM_MEMBERS = [
 ];
 
 export const WaterboatPortal: React.FC<WaterboatPortalProps> = ({
+  isStaffAuthed,
   isAdminAuthed,
   onNavigateTab,
   onRefreshGlobal,
@@ -269,10 +271,10 @@ export const WaterboatPortal: React.FC<WaterboatPortalProps> = ({
                 </a>
                 <button
                   type="button"
-                  onClick={() => onNavigateTab('admin')}
+                  onClick={() => onNavigateTab('cs')}
                   className="rounded border-2 border-white px-6 py-3 text-sm font-bold tracking-wider text-white uppercase transition hover:bg-white hover:text-black"
                 >
-                  Open Admin Portal
+                  {isStaffAuthed ? 'Open CS Portal' : 'Staff Sign-In'}
                 </button>
               </div>
 
@@ -929,11 +931,13 @@ export const WaterboatPortal: React.FC<WaterboatPortalProps> = ({
               Client Applications
             </h4>
             <ul className="space-y-2 text-xs">
-              <li>
-                <button onClick={() => onNavigateTab('admin')} className="hover:text-[#1089ff]">
-                  Admin &amp; CS Web Portal
-                </button>
-              </li>
+              {isStaffAuthed && (
+                <li>
+                  <button onClick={() => onNavigateTab('cs')} className="hover:text-[#1089ff]">
+                    Customer Service Portal
+                  </button>
+                </li>
+              )}
               <li>
                 <button onClick={() => onNavigateTab('scanner')} className="hover:text-[#1089ff]">
                   Warehouse Scanner (DC-A / DC-B)

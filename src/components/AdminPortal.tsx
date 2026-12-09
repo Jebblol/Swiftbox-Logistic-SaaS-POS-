@@ -16,15 +16,15 @@ import {
 } from 'lucide-react';
 import {
   apiFetch,
-  getSavedSession,
   ScanRecord,
   ShipmentRecord,
-  switchDemoPersona,
   UserSession,
 } from '../lib/api';
 import { triggerSantaEasterEgg } from './SantaEasterEgg';
 
 interface AdminPortalProps {
+  mode: 'cs' | 'admin';
+  session: UserSession;
   initialTrackingId?: string;
   initialZone?: string;
   onRefreshGlobal: () => void;
@@ -49,13 +49,17 @@ interface DeviceRow {
 const STEP_ORDER = ['CREATED', 'ARRIVED_AT_DC', 'OUT_FOR_DELIVERY', 'DELIVERED'] as const;
 
 export const AdminPortal: React.FC<AdminPortalProps> = ({
+  mode,
+  session: externalSession,
   initialTrackingId,
   initialZone,
   onRefreshGlobal,
   onAdminSessionChange,
 }) => {
-  const [subTab, setSubTab] = useState<'tracking' | 'dispatch' | 'security'>('tracking');
-  const [session, setSession] = useState<UserSession | null>(() => getSavedSession('admin'));
+  const [subTab, setSubTab] = useState<'tracking' | 'dispatch' | 'security'>(
+    mode === 'admin' ? 'security' : 'tracking'
+  );
+  const [session, setSession] = useState<UserSession>(externalSession);
   const [searchId, setSearchId] = useState(initialTrackingId || 'SBX-JKT-260101');
   const [lookupResult, setLookupResult] = useState<{
     shipment: ShipmentRecord;
@@ -84,10 +88,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   });
 
   useEffect(() => {
-    if (!session) {
-      void switchDemoPersona('admin', 'admin@swiftbox.co.id', 'LPT-ADM-01').then(setSession);
-    }
-  }, [session]);
+    setSession(externalSession);
+  }, [externalSession]);
+
+  useEffect(() => {
+    setSubTab(mode === 'admin' ? 'security' : 'tracking');
+  }, [mode]);
 
   useEffect(() => {
     if (initialTrackingId) {
@@ -142,7 +148,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   }
 
   async function loadDevices() {
-    const res = await apiFetch<{ devices: DeviceRow[] }>('/api/users/devices');
+    if (mode !== 'admin' || session.user.role !== 'ADMIN') return;
+    const res = await apiFetch<{ devices: DeviceRow[] }>('/api/users/devices', {
+      token: session.token,
+    });
     if (res.ok) {
       setDevices(res.data.devices || []);
     }
@@ -260,11 +269,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
         {/* Sub-Navigation Pills */}
         <div className="mb-6 flex flex-wrap gap-2">
-          {[
-            { id: 'tracking', label: 'Live Parcel Lookup (<1s)', icon: Search },
-            { id: 'dispatch', label: `Dispatch Board (${shipments.length})`, icon: Truck },
-            { id: 'security', label: 'Staff MFA & Lost-Phone Revocation', icon: ShieldAlert },
-          ].map((tab) => {
+          {(mode === 'admin'
+            ? [{ id: 'security', label: 'Staff MFA & Lost-Phone Revocation', icon: ShieldAlert }]
+            : [
+                { id: 'tracking', label: 'Live Parcel Lookup (<1s)', icon: Search },
+                { id: 'dispatch', label: `Dispatch Board (${shipments.length})`, icon: Truck },
+              ]
+          ).map((tab) => {
             const Icon = tab.icon;
             const active = subTab === tab.id;
             return (

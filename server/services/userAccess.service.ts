@@ -340,7 +340,11 @@ authRouter.get('/me', requireAuth, (req: AuthenticatedRequest, res: Response) =>
 
 export const usersRouter = express.Router();
 
-usersRouter.get('/devices', async (_req: Request, res: Response) => {
+usersRouter.get(
+  '/devices',
+  requireAuth,
+  requireRole('ADMIN'),
+  async (_req: AuthenticatedRequest, res: Response) => {
   const result = await dbQuery(
     `SELECT
        d.device_id, d.device_code, d.device_name, d.device_type, d.os_version,
