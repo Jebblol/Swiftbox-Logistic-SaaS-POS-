@@ -56,7 +56,7 @@ export async function applyScanToShipment(scan: ScanShipmentUpdate): Promise<voi
         'Pending Recipient Sync', '+62 811-0000-0000', 'Greater Jakarta Hub Intake', 'Central Jakarta',
         'SAME_DAY', 1.00, $4, $3,
         $5, $6, $7, $8, $9,
-        NOW() + INTERVAL '6 hours', CASE WHEN $4 = 'DELIVERED' THEN $10::timestamptz ELSE NULL END, $10::timestamptz, NOW()
+        NOW() + INTERVAL '6 hours', CASE WHEN $11::boolean THEN $10::timestamptz ELSE NULL END, $10::timestamptz, NOW()
       ) ON CONFLICT (tracking_id) DO NOTHING`,
       [
         newTracking,
@@ -69,6 +69,7 @@ export async function applyScanToShipment(scan: ScanShipmentUpdate): Promise<voi
         scan.recipientSignoff || null,
         scan.scanNotes || null,
         scan.occurredAt,
+        scan.eventType === 'DELIVERED',
       ],
       'shipment_tracking'
     );
@@ -100,7 +101,7 @@ export async function applyScanToShipment(scan: ScanShipmentUpdate): Promise<voi
            pod_photo_url = COALESCE($6, pod_photo_url),
            recipient_signoff = COALESCE($7, recipient_signoff),
            delivery_notes = COALESCE($8, delivery_notes),
-           delivered_at = CASE WHEN $2 = 'DELIVERED' THEN COALESCE(delivered_at, $9::timestamptz) ELSE delivered_at END,
+           delivered_at = CASE WHEN $10::boolean THEN COALESCE(delivered_at, $9::timestamptz) ELSE delivered_at END,
            last_event_at = $9::timestamptz,
            updated_at = NOW()
        WHERE tracking_id = $1`,
@@ -114,6 +115,7 @@ export async function applyScanToShipment(scan: ScanShipmentUpdate): Promise<voi
         scan.recipientSignoff || null,
         scan.scanNotes || null,
         scan.occurredAt,
+        scan.eventType === 'DELIVERED',
       ],
       'shipment_tracking'
     );

@@ -1,19 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  --sbx-navy: #0f172a;
-  --sbx-navy-soft: #1e293b;
-  --sbx-indigo: #4f46e5;
-  --sbx-blue: #1d4ed8;
-  --sbx-amber: #f59e0b;
-  --sbx-emerald: #10b981;
-  --sbx-rose: #e11d48;
+  --wb-primary: #1089ff;
+  --wb-primary-hover: #0070e0;
+  --wb-light: #f8f9fa;
+  --wb-navy: #183661;
+  --wb-warning: #ffc107;
+  --wb-text: #6c757d;
+  --wb-black: #000000;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Mulish', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    color: var(--wb-text);
+    background-color: #ffffff;
   }
 
   code,
@@ -24,26 +29,70 @@
 }
 
 .font-display {
-  font-family: 'Oswald', 'Inter', system-ui, sans-serif;
-  letter-spacing: 0.02em;
+  font-family: 'Oswald', sans-serif;
 }
 
-/* WaterBoat-inspired grid pattern overlay for logistics hero & counter sections */
-.bg-logistics-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 36px 36px;
+.font-serif-accent {
+  font-family: 'Dancing Script', cursive;
 }
 
-.bg-swiftbox-hero {
-  background:
-    radial-gradient(circle at 80% 25%, rgba(79, 70, 229, 0.42), transparent 52%),
-    radial-gradient(circle at 18% 82%, rgba(245, 158, 11, 0.22), transparent 45%),
-    linear-gradient(135deg, #090e1c 0%, #0f172a 48%, #172554 100%);
+/* WaterBoat .heading-92913 exact 50px x 2px #1089ff bottom rule */
+.heading-wb {
+  position: relative;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  color: var(--wb-black);
 }
 
-.bg-swiftbox-counter {
-  background:
-    linear-gradient(110deg, rgba(15, 23, 42, 0.94) 0%, rgba(29, 78, 216, 0.88) 55%, rgba(79, 70, 229, 0.9) 100%);
+.heading-wb::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 50px;
+  height: 2px;
+  background-color: var(--wb-primary);
+}
+
+.heading-wb-center::after {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* WaterBoat .service-39381 crisp card elevation */
+.wb-card {
+  background: #ffffff;
+  box-shadow: 0 0 30px -5px rgba(0, 0, 0, 0.14);
+}
+
+/* WaterBoat .bg-image.overlay rgba(16, 137, 255, 0.82) blue photo tint */
+.wb-overlay-blue {
+  background-color: rgba(16, 137, 255, 0.82);
+}
+
+/* WaterBoat .service-29283 soft circle behind #1089ff feature icon */
+.wb-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+}
+
+.wb-icon-wrap::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -2px;
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  background-color: #efefef;
+  z-index: 0;
+}
+
+.wb-icon-wrap > svg {
+  position: relative;
+  z-index: 1;
 }

@@ -1,13 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import {
-  CloudCog,
-  GitBranch,
-  Globe,
-  ShieldCheck,
-  Smartphone,
-  WifiOff,
-} from 'lucide-react';
+import { Mail, MapPin, Menu, Phone, Snowflake, X } from 'lucide-react';
 import { apiFetch, AppTab } from './lib/api';
+import { BrandLogo } from './components/BrandLogo';
+import { SnowfallOverlay } from './components/SnowfallOverlay';
 import { WaterboatPortal } from './components/WaterboatPortal';
 import { AdminPortal } from './components/AdminPortal';
 import { WarehouseScanner } from './components/WarehouseScanner';
@@ -18,14 +13,14 @@ import { DemoTourDrawer } from './components/DemoTourDrawer';
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AppTab>('portal');
   const [navContext, setNavContext] = useState<{ trackingId?: string; zone?: string }>({});
+  const [snowEnabled, setSnowEnabled] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [infraBadge, setInfraBadge] = useState<{
     branch: string;
     totalQueued: number;
-    dbEngine: string;
   }>({
     branch: 'demo/swiftbox-waterboat',
-    totalQueued: 3,
-    dbEngine: 'PostgreSQL 16',
+    totalQueued: 0,
   });
 
   async function refreshGlobalInfra() {
@@ -36,7 +31,6 @@ export const App: React.FC = () => {
       setInfraBadge({
         branch: res.data.gitBranch || 'demo/swiftbox-waterboat',
         totalQueued,
-        dbEngine: res.data.database?.engine || 'pglite-postgresql-16',
       });
     }
   }
@@ -48,60 +42,142 @@ export const App: React.FC = () => {
   function handleNavigateTab(tab: AppTab, opts?: { trackingId?: string; zone?: string }) {
     if (opts) setNavContext(opts);
     setActiveTab(tab);
+    setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  const tabs: Array<{ id: AppTab; label: string; icon: React.ComponentType<any> }> = [
-    { id: 'portal', label: 'Brand Portal', icon: Globe },
-    { id: 'admin', label: 'Admin & CS', icon: ShieldCheck },
-    { id: 'scanner', label: 'Warehouse Scanner', icon: WifiOff },
-    { id: 'driver', label: 'Driver BYOD', icon: Smartphone },
-    { id: 'soa', label: 'SQS & PostgREST', icon: CloudCog },
+  const navItems: Array<{ id: AppTab; label: string }> = [
+    { id: 'portal', label: 'Home' },
+    { id: 'admin', label: 'Admin & CS' },
+    { id: 'scanner', label: 'Warehouse Scanner' },
+    { id: 'driver', label: 'Driver BYOD' },
+    { id: 'soa', label: 'SOA & PostgREST' },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Top Global Isolated Demo Switcher */}
-      <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950 text-white shadow-sm">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
-          <div className="flex items-center gap-2 text-[11px]">
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 font-mono font-semibold text-emerald-300">
-              <GitBranch className="h-3 w-3" />
-              {infraBadge.branch}
-            </span>
-            <span className="hidden text-slate-400 md:inline">
-              Isolated Local Preview · <strong className="text-slate-200">main</strong> &amp; GitHub
-              untouched
-            </span>
+    <div className="min-h-screen bg-white text-slate-700">
+      {/* Christmas Falling Snow Overlay */}
+      <SnowfallOverlay enabled={snowEnabled} />
+
+      {/* 1. WaterBoat Exact .header-top (#f8f9fa contact strip + Brand Logo) */}
+      <header className="bg-[#f8f9fa] py-4 border-b border-slate-200/70">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 sm:px-6">
+          <button
+            type="button"
+            onClick={() => handleNavigateTab('portal')}
+            className="text-left focus:outline-none"
+          >
+            <BrandLogo />
+          </button>
+
+          <div className="hidden items-center gap-8 lg:flex">
+            <div className="flex items-start gap-3">
+              <MapPin className="mt-0.5 h-5 w-5 text-[#1089ff]" />
+              <div className="leading-tight">
+                <div className="text-[15px] font-semibold text-black">Jakarta Greater Area</div>
+                <div className="text-xs text-slate-500">DC-A Sunter · DC-B Bekasi</div>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <Phone className="mt-0.5 h-5 w-5 text-[#1089ff]" />
+              <div className="leading-tight">
+                <div className="text-[15px] font-semibold text-black">+62 21 5099 2340</div>
+                <div className="text-xs text-slate-500">24/7 Dispatch Hotline</div>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <Mail className="mt-0.5 h-5 w-5 text-[#1089ff]" />
+              <div className="leading-tight">
+                <div className="text-[15px] font-semibold text-black">ops@swiftbox.co.id</div>
+                <div className="text-xs text-slate-500">AWS Jakarta ap-southeast-3</div>
+              </div>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1">
-            {tabs.map((t) => {
-              const Icon = t.icon;
-              const isActive = activeTab === t.id;
-              return (
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Toggle Menu"
+            className="inline-flex items-center justify-center rounded-md p-2 text-black lg:hidden"
+          >
+            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
+
+        {/* Mobile Nav Drawer */}
+        {mobileMenuOpen && (
+          <div className="mt-3 border-t border-slate-200 bg-[#1089ff] px-4 py-3 lg:hidden">
+            <div className="flex flex-col gap-1">
+              {navItems.map((item) => (
                 <button
-                  key={t.id}
-                  onClick={() => handleNavigateTab(t.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                    isActive
-                      ? 'bg-amber-500 text-slate-950 shadow-sm'
-                      : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                  key={item.id}
+                  onClick={() => handleNavigateTab(item.id)}
+                  className={`font-display rounded px-3 py-2 text-left text-sm font-bold tracking-wider uppercase ${
+                    activeTab === item.id ? 'bg-white text-[#1089ff]' : 'text-white'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{t.label}</span>
-                  {t.id === 'soa' && (
-                    <span className="rounded bg-slate-900/80 px-1.5 py-0.2 font-mono text-[10px] text-amber-300">
-                      {infraBadge.totalQueued}
-                    </span>
-                  )}
+                  {item.label}
                 </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setSnowEnabled((v) => !v)}
+                className="mt-1 inline-flex items-center gap-2 rounded bg-white/15 px-3 py-2 text-xs font-semibold text-white"
+              >
+                <Snowflake className="h-3.5 w-3.5" />
+                Christmas Snow: {snowEnabled ? 'ON' : 'OFF'}
+              </button>
+            </div>
+          </div>
+        )}
+      </header>
+
+      {/* 2. WaterBoat Exact Sticky .site-navbar (#1089ff solid blue bar, Oswald uppercase links) */}
+      <nav className="sticky top-0 z-30 hidden bg-[#1089ff] shadow-md lg:block">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
+          <div className="w-36 text-[11px] font-mono text-white/85">
+            {infraBadge.branch}
+          </div>
+
+          <ul className="flex items-center justify-center gap-2">
+            {navItems.map((item) => {
+              const active = activeTab === item.id;
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    onClick={() => handleNavigateTab(item.id)}
+                    className={`font-display relative inline-flex items-center gap-1.5 px-5 py-4 text-[15px] font-bold tracking-[0.06em] text-white uppercase transition hover:text-white/90 ${
+                      active ? 'after:absolute after:right-5 after:bottom-2.5 after:left-5 after:h-[2px] after:bg-white' : ''
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {item.id === 'soa' && infraBadge.totalQueued > 0 && (
+                      <span className="rounded-full bg-white px-1.5 py-0.2 font-mono text-[10px] font-bold text-[#1089ff]">
+                        {infraBadge.totalQueued}
+                      </span>
+                    )}
+                  </button>
+                </li>
               );
             })}
+          </ul>
+
+          <div className="flex w-36 justify-end">
+            <button
+              type="button"
+              onClick={() => setSnowEnabled((v) => !v)}
+              title="Toggle Christmas Snowfall"
+              className="inline-flex items-center gap-1.5 rounded bg-white/15 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/25"
+            >
+              <Snowflake className="h-3.5 w-3.5" />
+              <span>Snow: {snowEnabled ? 'ON' : 'OFF'}</span>
+            </button>
           </div>
         </div>
-      </header>
+      </nav>
 
       <main>
         {activeTab === 'portal' && (

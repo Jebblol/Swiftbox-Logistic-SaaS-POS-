@@ -1,44 +1,50 @@
 import React from 'react';
 
 interface BrandLogoProps {
-  variant?: 'light' | 'dark';
   compact?: boolean;
 }
 
-export const BrandLogo: React.FC<BrandLogoProps> = ({ variant = 'dark', compact = false }) => {
-  const titleColor = variant === 'light' ? 'text-white' : 'text-slate-900';
-  const subColor = variant === 'light' ? 'text-amber-300' : 'text-indigo-600';
-
+/**
+ * SwiftBox logo recreating the exact visual lockup of waterboat-master/images/logo.png:
+ * clean minimal black monoline vector mark stacked above bold #1089ff Oswald uppercase wordmark.
+ */
+export const BrandLogo: React.FC<BrandLogoProps> = ({ compact = false }) => {
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
-      <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-blue-700 to-slate-900 shadow-md ring-1 ring-white/15">
-        <svg viewBox="0 0 32 32" className="h-6 w-6" fill="none" aria-hidden="true">
-          <path
-            d="M16 4L27 10V22L16 28L5 22V10L16 4Z"
-            stroke="#FFFFFF"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-          <path d="M5 10L16 16L27 10" stroke="#93C5FD" strokeWidth="1.8" strokeLinejoin="round" />
-          <path d="M16 16V28" stroke="#93C5FD" strokeWidth="1.8" />
-          <path
-            d="M19 13.5L26 9.5M23 8.5L26.5 9.3L25.5 12.8"
-            stroke="#F59E0B"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
-      <div className="leading-none">
-        <div className={`font-display text-xl font-bold tracking-wider uppercase ${titleColor}`}>
-          Swift<span className="text-amber-500">Box</span>
-        </div>
-        {!compact && (
-          <div className={`text-[10px] font-semibold tracking-[0.18em] uppercase ${subColor}`}>
-            Jakarta Express SOA
-          </div>
-        )}
+    <div className="inline-flex flex-col items-center select-none">
+      <svg
+        viewBox="0 0 84 44"
+        className={compact ? 'h-8 w-auto' : 'h-10 w-auto'}
+        fill="none"
+        aria-hidden="true"
+      >
+        {/* Minimal monoline express parcel cube */}
+        <path
+          d="M42 4L60 13V30L42 39L24 30V13L42 4Z"
+          stroke="#000000"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M24 13L42 22L60 13"
+          stroke="#000000"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path d="M42 22V39" stroke="#000000" strokeWidth="2.2" strokeLinecap="round" />
+        {/* WaterBoat-style crisp horizontal speed/horizon strokes */}
+        <path d="M7 22H18" stroke="#000000" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M11 28H19" stroke="#000000" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M66 22H77" stroke="#000000" strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M65 28H73" stroke="#000000" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+      <div
+        className={`font-display font-bold tracking-[0.06em] text-[#1089ff] uppercase leading-none ${
+          compact ? 'mt-0.5 text-lg' : 'mt-1 text-[23px]'
+        }`}
+      >
+        SWIFTBOX
       </div>
     </div>
   );

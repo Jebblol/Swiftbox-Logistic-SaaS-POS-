@@ -121,251 +121,244 @@ export const SoaInspector: React.FC<SoaInspectorProps> = ({ onRefreshGlobal }) =
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
-      {/* Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-900 p-6 text-white shadow-lg">
-        <div>
-          <div className="text-xs font-bold tracking-wider text-amber-400 uppercase">
-            Cloud, SQS &amp; PostgreSQL/PostgREST Observatory
+    <div className="min-h-[calc(100vh-140px)] bg-[#f8f9fa] py-10">
+      <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6">
+        {/* Banner */}
+        <div className="wb-card flex flex-wrap items-center justify-between gap-4 rounded border-l-4 border-[#1089ff] p-6">
+          <div>
+            <span className="font-serif-accent text-xl text-[#1089ff]">
+              Cloud, SQS &amp; PostgreSQL/PostgREST
+            </span>
+            <h1 className="font-display text-2xl font-bold text-black uppercase sm:text-3xl">
+              SQS Queues, 2-Hour Vendor Sync &amp; PostgREST SQL Explorer
+            </h1>
+            <p className="mt-1 text-xs text-slate-600">
+              Engine: <span className="font-mono font-semibold text-[#1089ff]">{infra?.database?.mode}</span> ·
+              Region: <span className="font-mono font-semibold text-black">{infra?.region}</span>
+            </p>
           </div>
-          <h1 className="font-display mt-1 text-2xl font-bold uppercase sm:text-3xl">
-            SQS Queues, 2-Hour Vendor Sync &amp; PostgREST SQL Explorer
-          </h1>
-          <p className="mt-1 text-xs text-slate-300">
-            Engine: <span className="font-mono text-emerald-300">{infra?.database?.mode}</span> ·
-            Region: <span className="font-mono text-amber-300">{infra?.region}</span>
-          </p>
-        </div>
 
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={toggleSqsHealth}
-            className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
-              infra?.sqs?.healthy
-                ? 'bg-rose-600 text-white hover:bg-rose-500'
-                : 'bg-emerald-500 text-slate-950 hover:bg-emerald-400'
-            }`}
-          >
-            {infra?.sqs?.healthy ? 'Simulate SQS Outage (503)' : 'Restore SQS Health'}
-          </button>
-          <button
-            onClick={() => void refreshAll()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold hover:bg-slate-700"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            Refresh
-          </button>
-        </div>
-      </div>
-
-      {actionMsg && (
-        <div className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs font-semibold text-indigo-900">
-          {actionMsg}
-        </div>
-      )}
-
-      {/* SQS Queue Depth Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
-        {(infra?.sqs?.queues || []).map((q: any) => (
-          <div
-            key={q.name}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs font-bold text-indigo-700">{q.name}</span>
-              <Layers className="h-4 w-4 text-slate-400" />
-            </div>
-            <div className="mt-3 flex items-baseline gap-2">
-              <span className="font-display text-4xl font-bold text-slate-900">{q.depth}</span>
-              <span className="text-xs text-slate-500">queued message(s)</span>
-            </div>
-            <div className="mt-2 flex gap-4 text-[11px] text-slate-500">
-              <span>Enqueued: {q.stats.totalEnqueued}</span>
-              <span>Processed: {q.stats.totalProcessed}</span>
-            </div>
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={toggleSqsHealth}
+              className={`rounded px-4 py-2 text-xs font-bold text-white transition ${
+                infra?.sqs?.healthy
+                  ? 'bg-rose-600 hover:bg-rose-500'
+                  : 'bg-emerald-600 hover:bg-emerald-500'
+              }`}
+            >
+              {infra?.sqs?.healthy ? 'Simulate SQS Outage (503)' : 'Restore SQS Health'}
+            </button>
+            <button
+              onClick={() => void refreshAll()}
+              className="inline-flex items-center gap-1.5 rounded border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:border-[#1089ff] hover:text-[#1089ff]"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Refresh
+            </button>
           </div>
-        ))}
-      </div>
+        </div>
 
-      {/* Contract 2: 2-Hour Vendor Sync Simulator & DLQ */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 uppercase">
-                <Activity className="h-4 w-4" />
-                Service 3 · Vendor Sync Service (Contract 2)
+        {actionMsg && (
+          <div className="rounded border border-blue-200 bg-blue-50 px-4 py-3 text-xs font-semibold text-blue-900">
+            {actionMsg}
+          </div>
+        )}
+
+        {/* SQS Queue Depth Cards */}
+        <div className="grid gap-4 md:grid-cols-3">
+          {(infra?.sqs?.queues || []).map((q: any) => (
+            <div key={q.name} className="wb-card rounded p-5">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-bold text-[#1089ff]">{q.name}</span>
+                <Layers className="h-4 w-4 text-slate-400" />
               </div>
-              <h2 className="font-display mt-1 text-xl font-bold text-slate-900 uppercase">
-                2-Hour Batch &amp; Failure Simulator
-              </h2>
+              <div className="mt-3 flex items-baseline gap-2">
+                <span className="font-display text-4xl font-bold text-black">{q.depth}</span>
+                <span className="text-xs text-slate-500">queued message(s)</span>
+              </div>
+              <div className="mt-2 flex gap-4 text-[11px] text-slate-500">
+                <span>Enqueued: {q.stats.totalEnqueued}</span>
+                <span>Processed: {q.stats.totalProcessed}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Contract 2: 2-Hour Vendor Sync Simulator & DLQ */}
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="wb-card space-y-4 rounded p-6 lg:col-span-7">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="flex items-center gap-2 text-xs font-bold text-[#1089ff] uppercase">
+                  <Activity className="h-4 w-4" />
+                  Service 3 · Vendor Sync Service (Contract 2)
+                </div>
+                <h2 className="font-display mt-1 text-xl font-bold text-black uppercase">
+                  2-Hour Batch &amp; Failure Simulator
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  onClick={injectPoison}
+                  className="inline-flex items-center gap-1 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100"
+                >
+                  <Zap className="h-3.5 w-3.5" />
+                  Inject Poison Record
+                </button>
+                <button
+                  disabled={busy}
+                  onClick={triggerVendorBatch}
+                  className="inline-flex items-center gap-1.5 rounded bg-[#1089ff] px-4 py-2 text-xs font-bold text-white hover:bg-[#0070e0]"
+                >
+                  <Play className="h-3.5 w-3.5" />
+                  Trigger 2H Batch Now
+                </button>
+              </div>
             </div>
 
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={injectPoison}
-                className="inline-flex items-center gap-1 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900 hover:bg-amber-100"
-              >
-                <Zap className="h-3.5 w-3.5" />
-                Inject Poison Record
-              </button>
-              <button
-                disabled={busy}
-                onClick={triggerVendorBatch}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-500"
-              >
-                <Play className="h-3.5 w-3.5" />
-                Trigger 2H Batch Now
-              </button>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-slate-500">External Vendor Mode:</span>
+              {['HEALTHY', 'RATE_LIMITED', 'AUTH_ERROR', 'TIMEOUT'].map((mode) => (
+                <button
+                  key={mode}
+                  onClick={() => void changeVendorMode(mode)}
+                  className={`rounded px-2.5 py-1 font-mono text-[11px] font-bold ${
+                    vendorStatus?.mode === mode
+                      ? 'bg-[#1089ff] text-white'
+                      : 'bg-[#f8f9fa] text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500 uppercase">
+                    <th className="py-2 pr-2">Status</th>
+                    <th className="py-2 pr-2">Accepted / Total</th>
+                    <th className="py-2 pr-2">Detail</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {(vendorStatus?.logs || []).slice(0, 5).map((log: any) => (
+                    <tr key={log.batch_id}>
+                      <td className="py-2.5 pr-2 font-mono font-bold text-black">
+                        {log.sync_status}
+                      </td>
+                      <td className="py-2.5 pr-2 font-mono">
+                        {log.accepted_count} / {log.record_count}
+                      </td>
+                      <td className="py-2.5 text-slate-600">
+                        {log.error_detail || 'Synced cleanly (HTTP 200)'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-slate-500">External Vendor Mode:</span>
-            {['HEALTHY', 'RATE_LIMITED', 'AUTH_ERROR', 'TIMEOUT'].map((mode) => (
-              <button
-                key={mode}
-                onClick={() => void changeVendorMode(mode)}
-                className={`rounded-lg px-2.5 py-1 font-mono text-[11px] font-bold ${
-                  vendorStatus?.mode === mode
-                    ? 'bg-slate-900 text-amber-300'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+          <div className="wb-card space-y-4 rounded p-6 lg:col-span-5">
+            <h3 className="font-display heading-wb flex items-center gap-2 text-lg font-bold uppercase">
+              <AlertTriangle className="h-5 w-5 text-rose-600" />
+              vendor-sync-dlq &amp; Alerts
+            </h3>
+
+            {(vendorStatus?.dlqItems || []).map((item: any) => (
+              <div
+                key={item.dlq_item_id}
+                className={`rounded border p-3 text-xs ${
+                  item.resolved
+                    ? 'border-slate-200 bg-[#f8f9fa] text-slate-500'
+                    : 'border-rose-200 bg-rose-50 text-rose-900'
                 }`}
               >
-                {mode}
+                <div className="flex items-center justify-between font-mono font-bold">
+                  <span>
+                    {item.tracking_id} · {item.failure_code}
+                  </span>
+                  {!item.resolved ? (
+                    <button
+                      onClick={() => void replayDlq(item.dlq_item_id)}
+                      className="inline-flex items-center gap-1 rounded bg-[#1089ff] px-2.5 py-1 text-[10px] text-white hover:bg-[#0070e0]"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      Repair &amp; Replay
+                    </button>
+                  ) : (
+                    <span className="text-emerald-700">RESOLVED ✓</span>
+                  )}
+                </div>
+                <div className="mt-1">{item.failure_reason}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* PostgREST SQL Explorer */}
+        <div className="wb-card rounded p-6">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#1089ff] uppercase">
+            <Database className="h-4 w-4" />
+            PostgREST SQL Gateway (db/postgrest.sql)
+          </div>
+          <h2 className="font-display heading-wb mt-1 text-xl font-bold uppercase">
+            Interactive PostgREST Views &amp; SQL RPC Explorer
+          </h2>
+
+          <div className="flex flex-wrap gap-2">
+            {POSTGREST_PRESETS.map((preset) => (
+              <button
+                key={preset.path}
+                onClick={() => void runPostgrestQuery(preset.path)}
+                className={`rounded px-3 py-1.5 text-xs font-semibold transition ${
+                  postgrestPath === preset.path
+                    ? 'bg-[#1089ff] text-white'
+                    : 'bg-[#f8f9fa] text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {preset.label}
               </button>
             ))}
           </div>
 
-          {/* Batch Logs */}
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-200 text-slate-500 uppercase">
-                  <th className="py-2 pr-2">Status</th>
-                  <th className="py-2 pr-2">Accepted / Total</th>
-                  <th className="py-2 pr-2">Detail</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {(vendorStatus?.logs || []).slice(0, 5).map((log: any) => (
-                  <tr key={log.batch_id}>
-                    <td className="py-2.5 pr-2 font-mono font-bold text-slate-900">
-                      {log.sync_status}
-                    </td>
-                    <td className="py-2.5 pr-2 font-mono">
-                      {log.accepted_count} / {log.record_count}
-                    </td>
-                    <td className="py-2.5 text-slate-600">
-                      {log.error_detail || 'Synced cleanly (HTTP 200)'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* DLQ & CloudWatch Alerts */}
-        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5">
-          <h3 className="font-display flex items-center gap-2 text-lg font-bold text-slate-900 uppercase">
-            <AlertTriangle className="h-5 w-5 text-rose-600" />
-            vendor-sync-dlq &amp; CloudWatch Alerts
-          </h3>
-
-          {(vendorStatus?.dlqItems || []).map((item: any) => (
-            <div
-              key={item.dlq_item_id}
-              className={`rounded-xl border p-3 text-xs ${
-                item.resolved
-                  ? 'border-slate-200 bg-slate-50 text-slate-500'
-                  : 'border-rose-200 bg-rose-50 text-rose-900'
-              }`}
-            >
-              <div className="flex items-center justify-between font-mono font-bold">
-                <span>
-                  {item.tracking_id} · {item.failure_code}
-                </span>
-                {!item.resolved ? (
-                  <button
-                    onClick={() => void replayDlq(item.dlq_item_id)}
-                    className="inline-flex items-center gap-1 rounded bg-slate-900 px-2 py-1 text-[10px] text-amber-300 hover:bg-slate-800"
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                    Repair &amp; Replay
-                  </button>
-                ) : (
-                  <span className="text-emerald-700">RESOLVED ✓</span>
-                )}
-              </div>
-              <div className="mt-1">{item.failure_reason}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* PostgREST SQL Explorer */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2 text-xs font-bold text-indigo-600 uppercase">
-              <Database className="h-4 w-4" />
-              PostgREST SQL Gateway (`db/postgrest.sql`)
-            </div>
-            <h2 className="font-display mt-1 text-xl font-bold text-slate-900 uppercase">
-              Interactive PostgREST Views &amp; SQL RPC Explorer
-            </h2>
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          {POSTGREST_PRESETS.map((preset) => (
-            <button
-              key={preset.path}
-              onClick={() => void runPostgrestQuery(preset.path)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                postgrestPath === preset.path
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              {preset.label}
-            </button>
-          ))}
-        </div>
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void runPostgrestQuery();
-          }}
-          className="mt-4 flex gap-2"
-        >
-          <div className="relative flex-1">
-            <Terminal className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              value={postgrestPath}
-              onChange={(e) => setPostgrestPath(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pr-3 pl-9 font-mono text-xs text-slate-800 focus:border-indigo-600 focus:outline-none"
-            />
-          </div>
-          <button
-            type="submit"
-            className="rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-bold text-amber-300 hover:bg-slate-800"
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void runPostgrestQuery();
+            }}
+            className="mt-4 flex gap-2"
           >
-            Execute
-          </button>
-        </form>
+            <div className="relative flex-1">
+              <Terminal className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={postgrestPath}
+                onChange={(e) => setPostgrestPath(e.target.value)}
+                className="w-full rounded border border-slate-300 bg-[#f8f9fa] py-2.5 pr-3 pl-9 font-mono text-xs text-black focus:border-[#1089ff] focus:outline-none"
+              />
+            </div>
+            <button
+              type="submit"
+              className="rounded bg-[#1089ff] px-5 py-2.5 text-xs font-bold text-white uppercase hover:bg-[#0070e0]"
+            >
+              Execute
+            </button>
+          </form>
 
-        {postgrestSql && (
-          <div className="mt-3 rounded-lg bg-slate-900 px-3 py-2 font-mono text-[11px] text-emerald-300">
-            SQL &rarr; {postgrestSql}
-          </div>
-        )}
+          {postgrestSql && (
+            <div className="mt-3 rounded border border-slate-200 bg-[#f8f9fa] px-3 py-2 font-mono text-[11px] text-[#1089ff]">
+              SQL &rarr; {postgrestSql}
+            </div>
+          )}
 
-        <pre className="mt-3 max-h-80 overflow-auto rounded-xl border border-slate-200 bg-slate-950 p-4 font-mono text-[11px] leading-relaxed text-slate-200">
-          {JSON.stringify(postgrestResponse, null, 2)}
-        </pre>
+          <pre className="mt-3 max-h-80 overflow-auto rounded border border-slate-200 bg-slate-900 p-4 font-mono text-[11px] leading-relaxed text-slate-100">
+            {JSON.stringify(postgrestResponse, null, 2)}
+          </pre>
+        </div>
       </div>
     </div>
   );
