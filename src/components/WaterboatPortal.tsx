@@ -16,6 +16,7 @@ import { apiFetch, AppTab, ScanRecord, ShipmentRecord } from '../lib/api';
 import { BrandLogo } from './BrandLogo';
 
 interface WaterboatPortalProps {
+  isAdminAuthed: boolean;
   onNavigateTab: (tab: AppTab, opts?: { trackingId?: string; zone?: string }) => void;
   onRefreshGlobal: () => void;
 }
@@ -111,6 +112,7 @@ const TEAM_MEMBERS = [
 ];
 
 export const WaterboatPortal: React.FC<WaterboatPortalProps> = ({
+  isAdminAuthed,
   onNavigateTab,
   onRefreshGlobal,
 }) => {
@@ -147,7 +149,7 @@ export const WaterboatPortal: React.FC<WaterboatPortalProps> = ({
   }, []);
 
   useEffect(() => {
-    void apiFetch<KpiSummary>('/api/postgrest/rpc/ops_kpi_summary').then((res) => {
+    void apiFetch<KpiSummary>('/api/public/stats').then((res) => {
       if (res.ok && res.data) {
         setKpis(res.data);
       }
@@ -458,13 +460,15 @@ export const WaterboatPortal: React.FC<WaterboatPortalProps> = ({
               >
                 Explore Admin Portal
               </button>
-              <button
-                type="button"
-                onClick={() => onNavigateTab('soa')}
-                className="rounded border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-[#1089ff] hover:text-[#1089ff]"
-              >
-                Inspect PostgREST SQL
-              </button>
+              {isAdminAuthed && (
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('soa')}
+                  className="rounded border border-slate-300 px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-[#1089ff] hover:text-[#1089ff]"
+                >
+                  Inspect PostgREST SQL
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -940,11 +944,13 @@ export const WaterboatPortal: React.FC<WaterboatPortalProps> = ({
                   Driver Mobile BYOD App
                 </button>
               </li>
-              <li>
-                <button onClick={() => onNavigateTab('soa')} className="hover:text-[#1089ff]">
-                  SQS &amp; PostgREST SQL Explorer
-                </button>
-              </li>
+              {isAdminAuthed && (
+                <li>
+                  <button onClick={() => onNavigateTab('soa')} className="hover:text-[#1089ff]">
+                    SQS &amp; PostgREST SQL Explorer
+                  </button>
+                </li>
+              )}
             </ul>
           </div>
 

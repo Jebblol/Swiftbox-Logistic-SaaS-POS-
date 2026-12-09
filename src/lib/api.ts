@@ -90,6 +90,10 @@ export function saveSession(slot: 'admin' | 'scanner' | 'driver', session: UserS
   localStorage.setItem(`${SESSION_PREFIX}${slot}`, JSON.stringify(session));
 }
 
+export function clearSession(slot: 'admin' | 'scanner' | 'driver'): void {
+  localStorage.removeItem(`${SESSION_PREFIX}${slot}`);
+}
+
 export async function apiFetch<T = any>(
   url: string,
   options: {

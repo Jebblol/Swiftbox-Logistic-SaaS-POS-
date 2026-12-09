@@ -1,5 +1,6 @@
 import express, { Request, Response } from 'express';
 import { dbQuery } from '../config/db.js';
+import { requireAdminMfa, requireAuth } from '../services/userAccess.service.js';
 
 /**
  * Built-in PostgREST Query Gateway (/api/postgrest/*).
@@ -99,19 +100,29 @@ const ALLOWED_VIEWS: Record<string, { columns: string[]; defaultOrder: string }>
 
 export const postgrestRouter = express.Router();
 
-postgrestRouter.get('/rpc/ops_kpi_summary', async (_req: Request, res: Response) => {
-  const sql = `SELECT api.ops_kpi_summary() AS summary`;
-  const result = await dbQuery<{ summary: any }>(sql, [], 'postgrest_reader');
-  res.setHeader('X-PostgREST-SQL', sql);
-  res.json(result.rows[0]?.summary || {});
-});
+postgrestRouter.get(
+  '/rpc/ops_kpi_summary',
+  requireAuth,
+  requireAdminMfa,
+  async (_req: Request, res: Response) => {
+    const sql = `SELECT api.ops_kpi_summary() AS summary`;
+    const result = await dbQuery<{ summary: any }>(sql, [], 'postgrest_reader');
+    res.setHeader('X-PostgREST-SQL', sql);
+    res.json(result.rows[0]?.summary || {});
+  }
+);
 
-postgrestRouter.post('/rpc/ops_kpi_summary', async (_req: Request, res: Response) => {
-  const sql = `SELECT api.ops_kpi_summary() AS summary`;
-  const result = await dbQuery<{ summary: any }>(sql, [], 'postgrest_reader');
-  res.setHeader('X-PostgREST-SQL', sql);
-  res.json(result.rows[0]?.summary || {});
-});
+postgrestRouter.post(
+  '/rpc/ops_kpi_summary',
+  requireAuth,
+  requireAdminMfa,
+  async (_req: Request, res: Response) => {
+    const sql = `SELECT api.ops_kpi_summary() AS summary`;
+    const result = await dbQuery<{ summary: any }>(sql, [], 'postgrest_reader');
+    res.setHeader('X-PostgREST-SQL', sql);
+    res.json(result.rows[0]?.summary || {});
+  }
+);
 
 postgrestRouter.post('/rpc/track_parcel', async (req: Request, res: Response) => {
   const trackingId = String(req.body?.p_tracking_id || '').trim();
@@ -137,7 +148,7 @@ postgrestRouter.get('/rpc/track_parcel', async (req: Request, res: Response) => 
   res.json(result.rows);
 });
 
-postgrestRouter.get('/:view', async (req: Request, res: Response) => {
+postgrestRouter.get('/:view', requireAuth, requireAdminMfa, async (req: Request, res: Response) => {
   const view = req.params.view;
   const spec = ALLOWED_VIEWS[view];
   if (!spec) {

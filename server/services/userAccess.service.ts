@@ -153,6 +153,28 @@ export function requireRole(...roles: UserRole[]) {
   };
 }
 
+export function requireAdminMfa(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+): void {
+  if (!req.auth) {
+    res.status(401).json({
+      error: 'UNAUTHORIZED',
+      message: 'Admin authentication required.',
+    });
+    return;
+  }
+  if (req.auth.role !== 'ADMIN' || !req.auth.mfaVerified) {
+    res.status(403).json({
+      error: 'ADMIN_MFA_REQUIRED',
+      message: 'Admin credentials and 6-digit MFA verification are required to access SOA & PostgREST.',
+    });
+    return;
+  }
+  next();
+}
+
 const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
@@ -310,6 +332,10 @@ authRouter.post('/mfa/verify', requireAuth, async (req: AuthenticatedRequest, re
     token,
     message: 'Admin MFA verified by User Access Service.',
   });
+});
+
+authRouter.get('/me', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  res.json({ auth: req.auth });
 });
 
 export const usersRouter = express.Router();

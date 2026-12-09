@@ -3,7 +3,9 @@ import { CheckCircle2, Compass, PlayCircle, X } from 'lucide-react';
 import { AppTab } from '../lib/api';
 
 interface DemoTourDrawerProps {
+  isAdminAuthed: boolean;
   onNavigateTab: (tab: AppTab) => void;
+  onOpenAdminLogin: () => void;
   onClose: () => void;
 }
 
@@ -56,7 +58,12 @@ const DEMO_STEPS: Array<{
   },
 ];
 
-export const DemoTourDrawer: React.FC<DemoTourDrawerProps> = ({ onNavigateTab, onClose }) => {
+export const DemoTourDrawer: React.FC<DemoTourDrawerProps> = ({
+  isAdminAuthed,
+  onNavigateTab,
+  onOpenAdminLogin,
+  onClose,
+}) => {
   const [completed, setCompleted] = useState<string[]>([]);
 
   const toggleDone = (id: string) => {
@@ -116,11 +123,19 @@ export const DemoTourDrawer: React.FC<DemoTourDrawerProps> = ({ onNavigateTab, o
                 <div className="mt-2 pl-5">
                   <button
                     type="button"
-                    onClick={() => onNavigateTab(step.tab)}
+                    onClick={() => {
+                      if (step.tab === 'soa' && !isAdminAuthed) {
+                        onOpenAdminLogin();
+                      } else {
+                        onNavigateTab(step.tab);
+                      }
+                    }}
                     className="inline-flex items-center gap-1 rounded bg-[#1089ff] px-2.5 py-1 text-[10px] font-bold text-white hover:bg-[#0070e0]"
                   >
                     <PlayCircle className="h-3 w-3" />
-                    {step.actionLabel}
+                    {step.tab === 'soa' && !isAdminAuthed
+                      ? 'Admin Sign-In to Unlock'
+                      : step.actionLabel}
                   </button>
                 </div>
               </div>

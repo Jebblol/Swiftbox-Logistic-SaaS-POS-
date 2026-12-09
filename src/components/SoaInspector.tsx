@@ -13,6 +13,7 @@ import {
 import { apiFetch } from '../lib/api';
 
 interface SoaInspectorProps {
+  adminToken: string;
   onRefreshGlobal: () => void;
 }
 
@@ -39,7 +40,10 @@ const POSTGREST_PRESETS = [
   },
 ];
 
-export const SoaInspector: React.FC<SoaInspectorProps> = ({ onRefreshGlobal }) => {
+export const SoaInspector: React.FC<SoaInspectorProps> = ({
+  adminToken,
+  onRefreshGlobal,
+}) => {
   const [infra, setInfra] = useState<any>(null);
   const [vendorStatus, setVendorStatus] = useState<any>(null);
   const [postgrestPath, setPostgrestPath] = useState(POSTGREST_PRESETS[0].path);
@@ -50,8 +54,8 @@ export const SoaInspector: React.FC<SoaInspectorProps> = ({ onRefreshGlobal }) =
 
   async function refreshAll() {
     const [infRes, vsRes] = await Promise.all([
-      apiFetch('/api/ops/infrastructure'),
-      apiFetch('/api/vendor-sync/status'),
+      apiFetch('/api/ops/infrastructure', { token: adminToken }),
+      apiFetch('/api/vendor-sync/status', { token: adminToken }),
     ]);
     if (infRes.ok) setInfra(infRes.data);
     if (vsRes.ok) setVendorStatus(vsRes.data);
@@ -60,7 +64,7 @@ export const SoaInspector: React.FC<SoaInspectorProps> = ({ onRefreshGlobal }) =
   async function runPostgrestQuery(pathOverride?: string) {
     const target = pathOverride ?? postgrestPath;
     setPostgrestPath(target);
-    const res = await apiFetch(target);
+    const res = await apiFetch(target, { token: adminToken });
     setPostgrestResponse(res.data);
     setPostgrestSql(res.sqlHeader || res.data?.sql || null);
   }
@@ -72,11 +76,14 @@ export const SoaInspector: React.FC<SoaInspectorProps> = ({ onRefreshGlobal }) =
       void refreshAll();
     }, 4000);
     return () => clearInterval(id);
-  }, []);
+  }, [adminToken]);
 
   async function triggerVendorBatch() {
     setBusy(true);
-    const res = await apiFetch<any>('/api/vendor-sync/run', { method: 'POST' });
+    const res = await apiFetch<any>('/api/vendor-sync/run', {
+      method: 'POST',
+      token: adminToken,
+    });
     setBusy(false);
     setActionMsg(
       `Batch ${res.data.syncStatus}: accepted ${res.data.acceptedCount}/${res.data.recordCount}` +
@@ -90,6 +97,7 @@ export const SoaInspector: React.FC<SoaInspectorProps> = ({ onRefreshGlobal }) =
   async function changeVendorMode(mode: string) {
     await apiFetch('/api/vendor-sync/mode', {
       method: 'POST',
+      token: adminToken,
       body: { mode, resumeSync: true },
     });
     setActionMsg(`External Vendor Simulator switched to ${mode}`);
@@ -97,14 +105,20 @@ export const SoaInspector: React.FC<SoaInspectorProps> = ({ onRefreshGlobal }) =
   }
 
   async function injectPoison() {
-    const res = await apiFetch<any>('/api/vendor-sync/inject-poison', { method: 'POST' });
+    const res = await apiFetch<any>('/api/vendor-sync/inject-poison', {
+      method: 'POST',
+      token: adminToken,
+    });
     setActionMsg(res.data?.message || 'Poison record enqueued');
     await refreshAll();
     onRefreshGlobal();
   }
 
   async function replayDlq(dlqId: string) {
-    const res = await apiFetch<any>(`/api/vendor-sync/dlq/${dlqId}/replay`, { method: 'POST' });
+    const res = await apiFetch<any>(`/api/vendor-sync/dlq/${dlqId}/replay`, {
+      method: 'POST',
+      token: adminToken,
+    });
     setActionMsg(res.data?.message || 'DLQ record repaired and re-queued');
     await refreshAll();
     onRefreshGlobal();
@@ -114,6 +128,7 @@ export const SoaInspector: React.FC<SoaInspectorProps> = ({ onRefreshGlobal }) =
     const nextHealthy = !infra?.sqs?.healthy;
     const res = await apiFetch<any>('/api/ops/sqs-health', {
       method: 'POST',
+      token: adminToken,
       body: { healthy: nextHealthy },
     });
     setActionMsg(res.data?.message);

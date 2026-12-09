@@ -3,14 +3,19 @@ import path from 'node:path';
 import { execSync } from 'node:child_process';
 import express from 'express';
 import cors from 'cors';
-import { initDatabase, getDbInfo } from './config/db.js';
+import { dbQuery, initDatabase, getDbInfo } from './config/db.js';
 import {
   getAllQueuesSnapshot,
   isSqsHealthy,
   setSimulatedSqsAvailability,
 } from './config/sqsAdapter.js';
 import { getS3Info } from './config/s3Adapter.js';
-import { authRouter, usersRouter } from './services/userAccess.service.js';
+import {
+  authRouter,
+  requireAdminMfa,
+  requireAuth,
+  usersRouter,
+} from './services/userAccess.service.js';
 import { shipmentsRouter } from './services/shipmentTracking.service.js';
 import { scansRouter, startScanUploadWorker } from './services/parcelScan.service.js';
 import { vendorSyncRouter, startVendorSyncScheduler } from './services/vendorSync.service.js';
@@ -46,13 +51,36 @@ async function bootstrap() {
   app.use('/api/users', usersRouter);
   app.use('/api/scans', scansRouter);
   app.use('/api/shipments', shipmentsRouter);
-  app.use('/api/vendor-sync', vendorSyncRouter);
+  app.use('/api/vendor-sync', requireAuth, requireAdminMfa, vendorSyncRouter);
 
-  // Mount PostgREST SQL API Gateway
+  // Mount PostgREST SQL API Gateway (internal views & KPI RPC protected by requireAdminMfa)
   app.use('/api/postgrest', postgrestRouter);
 
-  // Infrastructure & SOA Observatory Endpoint
-  app.get('/api/ops/infrastructure', (_req, res) => {
+  // Public-safe aggregate counters for the homepage (zero internal DB/SQL/device exposure)
+  app.get('/api/public/stats', async (_req, res) => {
+    const result = await dbQuery<{
+      total_shipments: string;
+      total_scans_logged: string;
+      active_devices: string;
+    }>(
+      `SELECT
+        (SELECT COUNT(*) FROM shipments) AS total_shipments,
+        (SELECT COUNT(*) FROM parcel_scans) AS total_scans_logged,
+        (SELECT COUNT(*) FROM users_devices WHERE device_status = 'ACTIVE') AS active_devices`,
+      [],
+      'postgrest_reader'
+    );
+    const row = result.rows[0];
+    res.json({
+      total_shipments: Number(row?.total_shipments || 0),
+      total_scans_logged: Number(row?.total_scans_logged || 0),
+      active_devices: Number(row?.active_devices || 0),
+      daily_event_capacity_target: 2340,
+    });
+  });
+
+  // Infrastructure & SOA Observatory Endpoints (Admin + MFA Required)
+  app.get('/api/ops/infrastructure', requireAuth, requireAdminMfa, (_req, res) => {
     res.json({
       service: 'SwiftBox Logistics Cloud SOA Platform',
       region: dbInit.region,
@@ -64,7 +92,7 @@ async function bootstrap() {
     });
   });
 
-  app.post('/api/ops/sqs-health', (req, res) => {
+  app.post('/api/ops/sqs-health', requireAuth, requireAdminMfa, (req, res) => {
     const healthy = Boolean(req.body?.healthy);
     setSimulatedSqsAvailability(healthy);
     res.json({

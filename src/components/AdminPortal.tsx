@@ -28,6 +28,7 @@ interface AdminPortalProps {
   initialTrackingId?: string;
   initialZone?: string;
   onRefreshGlobal: () => void;
+  onAdminSessionChange?: (session: UserSession) => void;
 }
 
 interface DeviceRow {
@@ -51,6 +52,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   initialTrackingId,
   initialZone,
   onRefreshGlobal,
+  onAdminSessionChange,
 }) => {
   const [subTab, setSubTab] = useState<'tracking' | 'dispatch' | 'security'>('tracking');
   const [session, setSession] = useState<UserSession | null>(() => getSavedSession('admin'));
@@ -167,6 +169,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     };
     localStorage.setItem('swiftbox_session_admin', JSON.stringify(updated));
     setSession(updated);
+    onAdminSessionChange?.(updated);
     setSecurityBanner('Admin 6-digit MFA verified. You can now revoke or restore field devices.');
   }
 

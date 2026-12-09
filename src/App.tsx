@@ -1,6 +1,18 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Compass, Mail, MapPin, Menu, Phone, Settings, Snowflake, X } from 'lucide-react';
-import { apiFetch, AppTab } from './lib/api';
+import {
+  Compass,
+  Lock,
+  LogOut,
+  Mail,
+  MapPin,
+  Menu,
+  Phone,
+  Settings,
+  ShieldCheck,
+  Snowflake,
+  X,
+} from 'lucide-react';
+import { apiFetch, AppTab, clearSession, getSavedSession, UserSession } from './lib/api';
 import { BrandLogo } from './components/BrandLogo';
 import { SnowfallOverlay } from './components/SnowfallOverlay';
 import { SantaEasterEgg } from './components/SantaEasterEgg';
@@ -10,12 +22,25 @@ import { WarehouseScanner } from './components/WarehouseScanner';
 import { DriverApp } from './components/DriverApp';
 import { SoaInspector } from './components/SoaInspector';
 import { DemoTourDrawer } from './components/DemoTourDrawer';
+import { AdminLoginModal } from './components/AdminLoginModal';
+
+function getInitialVerifiedAdmin(): UserSession | null {
+  const saved = getSavedSession('admin');
+  if (saved && saved.user?.role === 'ADMIN' && saved.user?.mfaVerified) {
+    return saved;
+  }
+  return null;
+}
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AppTab>('portal');
   const [navContext, setNavContext] = useState<{ trackingId?: string; zone?: string }>({});
   const [snowEnabled, setSnowEnabled] = useState(true);
   const [showDemoTour, setShowDemoTour] = useState(false);
+  const [showAdminLogin, setShowAdminLogin] = useState(false);
+  const [adminSession, setAdminSession] = useState<UserSession | null>(() =>
+    getInitialVerifiedAdmin()
+  );
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const settingsRef = useRef<HTMLDivElement | null>(null);
@@ -28,8 +53,16 @@ export const App: React.FC = () => {
     totalQueued: 0,
   });
 
-  async function refreshGlobalInfra() {
-    const res = await apiFetch<any>('/api/ops/infrastructure');
+  const isAdminAuthed = Boolean(
+    adminSession && adminSession.user.role === 'ADMIN' && adminSession.user.mfaVerified
+  );
+
+  async function refreshGlobalInfra(sessionOverride?: UserSession | null) {
+    const activeAdmin = sessionOverride !== undefined ? sessionOverride : adminSession;
+    if (!activeAdmin || activeAdmin.user.role !== 'ADMIN' || !activeAdmin.user.mfaVerified) {
+      return;
+    }
+    const res = await apiFetch<any>('/api/ops/infrastructure', { token: activeAdmin.token });
     if (res.ok && res.data) {
       const queues = res.data.sqs?.queues || [];
       const totalQueued = queues.reduce((acc: number, q: any) => acc + (q.depth || 0), 0);
@@ -37,11 +70,22 @@ export const App: React.FC = () => {
         branch: res.data.gitBranch || 'demo/swiftbox-waterboat',
         totalQueued,
       });
+    } else if (res.status === 401 || res.status === 403) {
+      clearSession('admin');
+      setAdminSession(null);
     }
   }
 
   useEffect(() => {
-    void refreshGlobalInfra();
+    if (!adminSession) return;
+    void apiFetch('/api/auth/me', { token: adminSession.token }).then((res) => {
+      if (!res.ok) {
+        clearSession('admin');
+        setAdminSession(null);
+      } else {
+        void refreshGlobalInfra(adminSession);
+      }
+    });
   }, []);
 
   useEffect(() => {
@@ -55,10 +99,26 @@ export const App: React.FC = () => {
   }, []);
 
   function handleNavigateTab(tab: AppTab, opts?: { trackingId?: string; zone?: string }) {
+    if (tab === 'soa' && !isAdminAuthed) {
+      setShowAdminLogin(true);
+      setMobileMenuOpen(false);
+      return;
+    }
     if (opts) setNavContext(opts);
     setActiveTab(tab);
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function handleAdminSignOut() {
+    clearSession('admin');
+    setAdminSession(null);
+    setSettingsOpen(false);
+    setMobileMenuOpen(false);
+    setInfraBadge((prev) => ({ ...prev, totalQueued: 0 }));
+    if (activeTab === 'soa') {
+      setActiveTab('portal');
+    }
   }
 
   const navItems: Array<{ id: AppTab; label: string }> = [
@@ -66,7 +126,7 @@ export const App: React.FC = () => {
     { id: 'admin', label: 'Admin & CS' },
     { id: 'scanner', label: 'Warehouse Scanner' },
     { id: 'driver', label: 'Driver BYOD' },
-    { id: 'soa', label: 'SOA & PostgREST' },
+    ...(isAdminAuthed ? [{ id: 'soa' as AppTab, label: 'SOA & PostgREST' }] : []),
   ];
 
   return (
@@ -137,7 +197,7 @@ export const App: React.FC = () => {
                   {item.label}
                 </button>
               ))}
-              <div className="mt-2 flex gap-2 border-t border-white/20 pt-2">
+              <div className="mt-2 flex flex-wrap gap-2 border-t border-white/20 pt-2">
                 <button
                   type="button"
                   onClick={() => setSnowEnabled((v) => !v)}
@@ -157,6 +217,28 @@ export const App: React.FC = () => {
                   <Compass className="h-3.5 w-3.5" />
                   Demo Tour
                 </button>
+                {isAdminAuthed ? (
+                  <button
+                    type="button"
+                    onClick={handleAdminSignOut}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded bg-white px-3 py-2 text-xs font-bold text-[#1089ff]"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    Sign Out Admin
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAdminLogin(true);
+                      setMobileMenuOpen(false);
+                    }}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded bg-white px-3 py-2 text-xs font-bold text-[#1089ff]"
+                  >
+                    <Lock className="h-3.5 w-3.5" />
+                    Admin Sign-In (Unlock SOA)
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -194,7 +276,7 @@ export const App: React.FC = () => {
             })}
           </ul>
 
-          {/* Settings Menu (Snowfall + Optional Demo Tour) */}
+          {/* Settings Menu (Snowfall, Demo Tour, Admin Sign-In to unlock SOA & PostgREST) */}
           <div className="relative flex w-40 justify-end" ref={settingsRef}>
             <button
               type="button"
@@ -207,11 +289,11 @@ export const App: React.FC = () => {
             </button>
 
             {settingsOpen && (
-              <div className="absolute top-full right-0 mt-2 w-60 rounded border border-slate-200 bg-white p-3 text-slate-700 shadow-xl">
+              <div className="absolute top-full right-0 mt-2 w-64 rounded border border-slate-200 bg-white p-3 text-slate-700 shadow-xl">
                 <div className="border-b border-slate-100 pb-2 text-[11px] font-bold tracking-wider text-slate-400 uppercase">
-                  Display &amp; Demo Settings
+                  Display &amp; Admin Settings
                 </div>
-                <div className="mt-2 space-y-2 text-xs">
+                <div className="mt-2 space-y-1.5 text-xs">
                   <button
                     type="button"
                     onClick={() => setSnowEnabled((v) => !v)}
@@ -250,6 +332,42 @@ export const App: React.FC = () => {
                       {showDemoTour ? 'OPEN' : 'OFF'}
                     </span>
                   </button>
+
+                  <div className="my-1.5 border-t border-slate-100 pt-1.5">
+                    {isAdminAuthed ? (
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-1.5 rounded bg-emerald-50 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-800">
+                          <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
+                          <span>Admin MFA Active · SOA Unlocked</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleAdminSignOut}
+                          className="flex w-full items-center justify-center gap-1.5 rounded border border-slate-200 px-2.5 py-2 font-semibold text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          <LogOut className="h-3.5 w-3.5" />
+                          Sign Out Admin
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAdminLogin(true);
+                          setSettingsOpen(false);
+                        }}
+                        className="flex w-full items-center justify-between rounded bg-[#1089ff] px-3 py-2 font-bold text-white hover:bg-[#0070e0]"
+                      >
+                        <span className="flex items-center gap-2">
+                          <Lock className="h-3.5 w-3.5" />
+                          Admin Sign-In
+                        </span>
+                        <span className="rounded bg-white/20 px-1.5 py-0.5 text-[10px]">
+                          Unlock SOA
+                        </span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             )}
@@ -260,6 +378,7 @@ export const App: React.FC = () => {
       <main>
         {activeTab === 'portal' && (
           <WaterboatPortal
+            isAdminAuthed={isAdminAuthed}
             onNavigateTab={handleNavigateTab}
             onRefreshGlobal={() => void refreshGlobalInfra()}
           />
@@ -269,6 +388,10 @@ export const App: React.FC = () => {
             initialTrackingId={navContext.trackingId}
             initialZone={navContext.zone}
             onRefreshGlobal={() => void refreshGlobalInfra()}
+            onAdminSessionChange={(sess) => {
+              setAdminSession(sess);
+              void refreshGlobalInfra(sess);
+            }}
           />
         )}
         {activeTab === 'scanner' && (
@@ -283,15 +406,32 @@ export const App: React.FC = () => {
             onRefreshGlobal={() => void refreshGlobalInfra()}
           />
         )}
-        {activeTab === 'soa' && (
-          <SoaInspector onRefreshGlobal={() => void refreshGlobalInfra()} />
+        {activeTab === 'soa' && isAdminAuthed && adminSession && (
+          <SoaInspector
+            adminToken={adminSession.token}
+            onRefreshGlobal={() => void refreshGlobalInfra()}
+          />
         )}
       </main>
 
       {showDemoTour && (
         <DemoTourDrawer
+          isAdminAuthed={isAdminAuthed}
           onNavigateTab={(tab) => handleNavigateTab(tab)}
+          onOpenAdminLogin={() => setShowAdminLogin(true)}
           onClose={() => setShowDemoTour(false)}
+        />
+      )}
+
+      {showAdminLogin && (
+        <AdminLoginModal
+          onClose={() => setShowAdminLogin(false)}
+          onAuthenticated={(verifiedSession) => {
+            setAdminSession(verifiedSession);
+            setShowAdminLogin(false);
+            setActiveTab('soa');
+            void refreshGlobalInfra(verifiedSession);
+          }}
         />
       )}
     </div>
