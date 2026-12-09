@@ -73,17 +73,39 @@ export async function initDatabase(): Promise<{ engine: string; region: string }
   const seedSql = fs.readFileSync(path.join(rootDir, 'db', 'seed.sql'), 'utf8');
 
   if (databaseUrl) {
-    pgPool = new pg.Pool({
-      connectionString: databaseUrl,
-      ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
-      max: 10,
-    });
-    activeEngine = 'rds-postgresql';
-    await pgPool.query(schemaSql);
-    await pgPool.query(postgrestSql);
-    await pgPool.query(seedSql);
+    try {
+      pgPool = new pg.Pool({
+        connectionString: databaseUrl,
+        ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined,
+        max: 10,
+      });
+      activeEngine = 'rds-postgresql';
+      await pgPool.query(schemaSql);
+      await pgPool.query(postgrestSql);
+      await pgPool.query(seedSql);
+    } catch (err) {
+      console.warn(
+        '[SwiftBox DB] External DATABASE_URL schema/connection mismatch; falling back to embedded PostgreSQL 16 (PGlite):',
+        (err as Error).message
+      );
+      if (pgPool) {
+        await pgPool.end().catch(() => undefined);
+        pgPool = null;
+      }
+      const fallbackDir = process.env.NODE_ENV === 'production'
+        ? '/tmp/.swiftbox-pgdata'
+        : path.join(rootDir, '.swiftbox-pgdata');
+      fs.mkdirSync(fallbackDir, { recursive: true });
+      pgliteInstance = new PGlite(fallbackDir);
+      activeEngine = 'pglite-postgresql-16';
+      await pgliteInstance.exec(schemaSql);
+      await pgliteInstance.exec(postgrestSql);
+      await pgliteInstance.exec(seedSql);
+    }
   } else {
-    const dataDir = path.join(rootDir, '.swiftbox-pgdata');
+    const dataDir = process.env.NODE_ENV === 'production'
+      ? '/tmp/.swiftbox-pgdata'
+      : path.join(rootDir, '.swiftbox-pgdata');
     fs.mkdirSync(dataDir, { recursive: true });
     pgliteInstance = new PGlite(dataDir);
     activeEngine = 'pglite-postgresql-16';

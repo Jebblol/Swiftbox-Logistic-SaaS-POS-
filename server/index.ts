@@ -120,9 +120,9 @@ async function bootstrap() {
   }
 
   const port = Number(process.env.PORT || 3000);
-  app.listen(port, () => {
+  app.listen(port, '0.0.0.0', () => {
     console.log(
-      `[SwiftBox SOA] Running on http://localhost:${port} | DB: ${dbInit.engine} | Branch: ${getGitBranchSafe()}`
+      `[SwiftBox SOA] Running on http://0.0.0.0:${port} | DB: ${dbInit.engine} | Branch: ${getGitBranchSafe()}`
     );
   });
 }
