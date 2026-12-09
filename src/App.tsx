@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Clock,
   Compass,
   Lock,
   LogOut,
@@ -32,8 +33,21 @@ function getInitialStaffSession(): UserSession | null {
   return null;
 }
 
+function formatJakartaWib(): string {
+  return (
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).format(new Date()) + ' WIB'
+  );
+}
+
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AppTab>('portal');
+  const [jakartaTime, setJakartaTime] = useState<string>(() => formatJakartaWib());
   const [navContext, setNavContext] = useState<{ trackingId?: string; zone?: string }>({});
   const [snowEnabled, setSnowEnabled] = useState(true);
   const [showDemoTour, setShowDemoTour] = useState(false);
@@ -81,6 +95,13 @@ export const App: React.FC = () => {
       setStaffSession(null);
     }
   }
+
+  useEffect(() => {
+    const clockTimer = window.setInterval(() => {
+      setJakartaTime(formatJakartaWib());
+    }, 1000);
+    return () => window.clearInterval(clockTimer);
+  }, []);
 
   useEffect(() => {
     if (!staffSession) return;
@@ -259,8 +280,9 @@ export const App: React.FC = () => {
       {/* 2. WaterBoat Exact Sticky .site-navbar */}
       <nav className="sticky top-0 z-30 hidden bg-[#1089ff] shadow-md lg:block">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
-          <div className="w-40 font-mono text-[11px] text-white/85">
-            {isAdminAuthed ? 'ADMIN · MFA' : isStaffAuthed ? 'CS DESK' : 'SWIFTBOX JKT'}
+          <div className="flex w-40 items-center gap-1.5 font-mono text-xs font-medium text-white/95">
+            <Clock className="h-3.5 w-3.5 text-white/80" />
+            <span>{jakartaTime}</span>
           </div>
 
           <ul className="flex items-center justify-center gap-1">
