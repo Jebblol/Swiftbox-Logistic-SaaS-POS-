@@ -124,7 +124,7 @@ export const DemoTourDrawer: React.FC<DemoTourDrawerProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      if (step.tab === 'soa' && !isAdminAuthed) {
+                      if ((step.tab === 'soa' || step.tab === 'admin') && !isAdminAuthed) {
                         onOpenAdminLogin();
                       } else {
                         onNavigateTab(step.tab);
@@ -133,7 +133,7 @@ export const DemoTourDrawer: React.FC<DemoTourDrawerProps> = ({
                     className="inline-flex items-center gap-1 rounded bg-[#1089ff] px-2.5 py-1 text-[10px] font-bold text-white hover:bg-[#0070e0]"
                   >
                     <PlayCircle className="h-3 w-3" />
-                    {step.tab === 'soa' && !isAdminAuthed
+                    {(step.tab === 'soa' || step.tab === 'admin') && !isAdminAuthed
                       ? 'Admin Sign-In to Unlock'
                       : step.actionLabel}
                   </button>

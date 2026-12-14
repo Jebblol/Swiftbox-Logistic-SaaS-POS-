@@ -29,6 +29,7 @@ interface AdminPortalProps {
   initialZone?: string;
   onRefreshGlobal: () => void;
   onAdminSessionChange?: (session: UserSession) => void;
+  onOpenAdminLogin?: () => void;
 }
 
 interface DeviceRow {
@@ -55,6 +56,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   initialZone,
   onRefreshGlobal,
   onAdminSessionChange,
+  onOpenAdminLogin,
 }) => {
   const [subTab, setSubTab] = useState<'tracking' | 'dispatch' | 'security'>(
     mode === 'admin' ? 'security' : 'tracking'
@@ -96,25 +98,30 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   }, [mode]);
 
   useEffect(() => {
-    if (initialTrackingId) {
+    if (initialTrackingId && mode === 'cs') {
       setSearchId(initialTrackingId);
       setSubTab('tracking');
       void runLookup(initialTrackingId);
     }
-  }, [initialTrackingId]);
+  }, [initialTrackingId, mode]);
 
   useEffect(() => {
-    if (initialZone) {
+    if (initialZone && mode === 'cs') {
       setZoneFilter(initialZone === 'All Zones' ? 'ALL' : initialZone);
       setSubTab('dispatch');
     }
-  }, [initialZone]);
+  }, [initialZone, mode]);
 
   useEffect(() => {
     void runLookup(searchId);
     void loadShipments();
-    void loadDevices();
   }, []);
+
+  useEffect(() => {
+    if (session?.user.role === 'ADMIN') {
+      void loadDevices();
+    }
+  }, [session?.token, session?.user.role, subTab]);
 
   useEffect(() => {
     void loadShipments();
@@ -148,7 +155,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   }
 
   async function loadDevices() {
-    if (mode !== 'admin' || session.user.role !== 'ADMIN') return;
+    if (session.user.role !== 'ADMIN') return;
     const res = await apiFetch<{ devices: DeviceRow[] }>('/api/users/devices', {
       token: session.token,
     });
@@ -269,13 +276,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
         {/* Sub-Navigation Pills */}
         <div className="mb-6 flex flex-wrap gap-2">
-          {(mode === 'admin'
-            ? [{ id: 'security', label: 'Staff MFA & Lost-Phone Revocation', icon: ShieldAlert }]
-            : [
-                { id: 'tracking', label: 'Live Parcel Lookup (<1s)', icon: Search },
-                { id: 'dispatch', label: `Dispatch Board (${shipments.length})`, icon: Truck },
-              ]
-          ).map((tab) => {
+          {[
+            { id: 'tracking', label: 'Live Parcel Lookup (<1s)', icon: Search },
+            { id: 'dispatch', label: `Dispatch Board (${shipments.length})`, icon: Truck },
+            { id: 'security', label: 'Security · Admin MFA & Device Revocation', icon: ShieldAlert },
+          ].map((tab) => {
             const Icon = tab.icon;
             const active = subTab === tab.id;
             return (
@@ -649,6 +654,33 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         {/* TAB 3: SECURITY, ADMIN MFA & LOST PHONE REVOCATION */}
         {subTab === 'security' && (
           <div className="space-y-6">
+            {session?.user.role !== 'ADMIN' ? (
+              <div className="wb-card rounded p-8 text-center">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+                  <Lock className="h-6 w-6" />
+                </div>
+                <h3 className="font-display mt-4 text-xl font-bold text-black uppercase">
+                  Admin Credentials &amp; 6-Digit MFA Required
+                </h3>
+                <p className="mx-auto mt-2 max-w-lg text-xs leading-relaxed text-slate-600">
+                  You are currently signed in as <strong>{session?.user.fullName}</strong> (
+                  <code className="font-mono">{session?.user.role}</code>). Device revocation and
+                  restoration require an <strong>ADMIN</strong> account verified with 6-digit MFA
+                  (demo code: <code className="font-bold">290270</code>).
+                </p>
+                {onOpenAdminLogin && (
+                  <button
+                    type="button"
+                    onClick={onOpenAdminLogin}
+                    className="mt-5 inline-flex items-center gap-2 rounded bg-[#1089ff] px-5 py-2.5 text-xs font-bold text-white uppercase transition hover:bg-[#0070e0]"
+                  >
+                    <KeyRound className="h-4 w-4" />
+                    Sign In as Admin (MFA 290270)
+                  </button>
+                )}
+              </div>
+            ) : (
+            <>
             <div className="wb-card rounded p-6">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
@@ -762,6 +794,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 </table>
               </div>
             </div>
+            </>
+            )}
           </div>
         )}
       </div>

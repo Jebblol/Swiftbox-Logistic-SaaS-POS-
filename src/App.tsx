@@ -430,6 +430,11 @@ export const App: React.FC = () => {
             initialTrackingId={navContext.trackingId}
             initialZone={navContext.zone}
             onRefreshGlobal={() => void refreshGlobalInfra()}
+            onAdminSessionChange={(sess) => {
+              setStaffSession(sess);
+              void refreshGlobalInfra(sess);
+            }}
+            onOpenAdminLogin={() => setShowStaffLogin(true)}
           />
         )}
         {activeTab === 'admin' && isAdminAuthed && staffSession && (
@@ -443,6 +448,7 @@ export const App: React.FC = () => {
               setStaffSession(sess);
               void refreshGlobalInfra(sess);
             }}
+            onOpenAdminLogin={() => setShowStaffLogin(true)}
           />
         )}
         {activeTab === 'scanner' && (
